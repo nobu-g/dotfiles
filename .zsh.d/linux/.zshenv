@@ -1,5 +1,9 @@
 export XDG_RUNTIME_DIR="/run/user/${EUID}" # https://serverfault.com/a/887298
 
+# Keep brew on the core-tap install path that init/homebrew/main.sh uses (see the
+# reason there); the JSON-API path breaks post_install for source-built formulae.
+export HOMEBREW_NO_INSTALL_FROM_API=1
+
 # settings for hosts with CUDA installed
 if [[ -d /usr/local/cuda ]]; then
   export CUDA_HOME="/usr/local/cuda"
