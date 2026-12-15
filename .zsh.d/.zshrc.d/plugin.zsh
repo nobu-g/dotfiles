@@ -163,4 +163,5 @@ zinit wait lucid \
   atpull"%atclone" \
   run-atpull \
   pick"_ruff" \
+  nocompile \
   light-mode for @zdharma-continuum/null
