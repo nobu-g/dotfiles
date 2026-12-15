@@ -9,6 +9,13 @@ set -xu
 
 here=$(dirname "${BASH_SOURCE[0]:-$0}")
 
+# Match .zsh.d/.zshenv so tools write state where the login shell reads it
+# (e.g. `brew trust` stores trust.json under XDG_CONFIG_HOME).
+export XDG_DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-${HOME}/.local/state}"
+export XDG_CACHE_HOME="${HOME}/.cache"
+
 mkdir -p "${HOME}"/{.config,scripts,.local,.zsh}
 mkdir -p "${HOME}"/.local/{bin,share,lib,include,src}
 mkdir -p "${HOME}"/.local/share/{node,shell,less,python}
