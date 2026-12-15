@@ -38,11 +38,11 @@ esac
 brew update
 brew trust --formula nobu-g/tap/stderred
 
-# --jobs 1: parallel jobs race on shared deps. Retry once: bottles are sometimes
-# poured before fully downloaded (https://github.com/Homebrew/brew/issues/15957).
+# Retry once: bottles are sometimes poured before fully downloaded
+# (https://github.com/Homebrew/brew/issues/15957).
 bundle_install() {
-  brew bundle install --jobs 1 --file "$1" ||
-    brew bundle install --jobs 1 --file "$1"
+  brew bundle install --file "$1" ||
+    brew bundle install --file "$1"
 }
 bundle_install "${here}/Brewfile"
 bundle_install "${BREW_SETUP_DIR}/Brewfile"

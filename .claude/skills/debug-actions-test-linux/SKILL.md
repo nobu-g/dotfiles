@@ -69,7 +69,6 @@ bottle が使えず、**ほぼ全 formula がソースビルド**になる。ソ
 
 | 目的 | レバー |
 | --- | --- |
-| formula を逐次インストール | **`brew bundle install --jobs 1`**(フラグが確実。env `HOMEBREW_BUNDLE_JOBS/NO_JOBS` は効かないことがある) |
 | JSON-API 経路を丸ごと回避(api-source 起因の故障全部) | **`export HOMEBREW_NO_INSTALL_FROM_API=1`**(homebrew/core の tap clone 約1.4GB が走る。bottle は引き続き pour される) |
 | ダウンロードを逐次化(ロック競合回避) | `export HOMEBREW_DOWNLOAD_CONCURRENCY=1` |
 | DL リトライ強化(一過性の部分DL/瞬断) | `export HOMEBREW_CURL_RETRIES=<n>` |
@@ -95,7 +94,7 @@ bottle が使えず、**ほぼ全 formula がソースビルド**になる。ソ
   `.rb.incomplete` の自己ロック競合や「`<formula> source code not found at .../api-source/...`」も起こす。
   → **`HOMEBREW_NO_INSTALL_FROM_API=1`** で機構ごと回避(検証済み。下の「事例」)。
 - **並列の競合**: `... has already locked ...X.rb.incomplete` / 共有 dep の奪い合い。
-  → `--jobs 1` + `HOMEBREW_DOWNLOAD_CONCURRENCY=1`。ハングやランダム失敗の温床。
+  → `HOMEBREW_DOWNLOAD_CONCURRENCY=1`。ハングやランダム失敗の温床。2026-08 以降の `brew bundle` は全 entry を1回の `brew install` にまとめるので bundle 内のロック競合は起きず、`--jobs`/`HOMEBREW_BUNDLE_JOBS` は非推奨で無視される。
 - **bottle が fetch 完了前に pour される散発バグ**(upstream Homebrew/brew#15957):
   `No such file or directory @ rb_sysopen - ...--<dep>--....bottle.tar.gz`。
   → `HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_AUTO_UPDATE=1` + **bundle を1回だけリトライ**
@@ -129,7 +128,7 @@ export HOMEBREW_NO_INSTALL_FROM_API=1        # 根本修正: formula を tap clo
 HOMEBREW_CURL_PATH=".../curl-gnu-mirror.sh"  # GNU 系ホスト(ftpmirror/ftp.gnu.org 等)を mirrors.kernel.org へ書き換え
 export HOMEBREW_CURL_PATH
 brew update
-brew bundle install --jobs 1 --file ... || brew bundle install --jobs 1 --file ...  # pour 競合(#15957)の1回リトライ
+brew bundle install --file ... || brew bundle install --file ...  # pour 競合(#15957)の1回リトライ
 ```
 
 上記が最小構成(2026-08-06 に全4 dist 緑で確認)。`HOMEBREW_DOWNLOAD_CONCURRENCY=1`・
