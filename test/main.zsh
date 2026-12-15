@@ -23,11 +23,8 @@ check_alias() {
   [[ "$(whence -w "$1")" == *": alias" ]]
   _report "$1" $?
 }
-# With SIP disabled (as on GitHub macOS runners), arm64e system binaries honor
-# DYLD_INSERT_LIBRARIES and abort on the arm64-only stderred dylib.
-if [[ ${OSTYPE} == darwin* ]] && csrutil status | grep -q disabled; then
-  unset DYLD_INSERT_LIBRARIES
-fi
+# stderred's arm64-only dylib aborts arm64e system binaries when SIP is disabled (e.g. GitHub macOS runners).
+unset DYLD_INSERT_LIBRARIES
 printenv
 brew doctor
 
