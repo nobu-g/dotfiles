@@ -65,7 +65,6 @@
       "effortLevel": "xhigh"
     }
   },
-  "advisorModel": "fable",
   "tui": "fullscreen",
   "voice": {
     "enabled": true,
