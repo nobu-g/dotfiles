@@ -1,14 +1,16 @@
 name: repro-openssl
 
-# TEMPLATE (from the `dotfiles-test-linux` skill). Copy to `.github/workflows/repro-openssl.yml`
+# TEMPLATE (from the `debug-actions-test-linux` skill). Copy to `.github/workflows/repro-openssl.yml`
 # and copy `bundle-race.sh` to `.github/repro/bundle-race.sh` to reproduce the test-linux
 # openssl@3 / Linuxbrew source-build failures on a REAL amd64 runner (the local arm64 dev env
 # cannot faithfully reproduce the source build). Installs only openssl@3 + a 2–3 formula
 # Brewfile, so it finishes in ~8–16 min instead of the multi-hour full install.
 #
-# Trigger: push to the `test-workflow` branch (the real test-linux only runs on push to main).
+# Trigger: push to the `test-workflow` branch (the real test-linux runs on pushes to main and
+# on pull requests, always with the full install).
 # Pick the reproduction/fix candidate via the `mode` matrix (see bundle-race.sh):
-#   race | diag | sslenv (validated fix) | clean | hardened
+#   race (default bundle, no workaround) | diag | clean | hardened
+#   sslenv is ruled out: bin/brew's `env -i` drops SSL_CERT_FILE and GIT_SSL_CAINFO.
 # DELETE this workflow and .github/repro/ once debugging is done — the fix itself lives only
 # in init/homebrew/main.sh.
 on:
@@ -23,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [sslenv]
+        mode: [race]
     steps:
       - name: Check out code
         uses: actions/checkout@v6
