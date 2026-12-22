@@ -1,46 +1,20 @@
 ---
 name: arxiv-download
-description: arXiv論文の本文をローカルにダウンロードする。arxiv IDまたは論文タイトルを受け取り、HTML版(優先)→ar5iv→PDFのフォールバックで取得。レート制限(10秒/回)とキャッシュ付き。ユーザーが「arxivから論文をダウンロードして」「arxiv-download」「論文の本文を取得して」「<arxiv_id>をダウンロード」などと言ったときに使う。
+description: arXiv論文の本文をローカルにダウンロードする。arxiv IDまたは論文タイトルを受け取り、HTML版(優先)→ar5iv→PDFのフォールバックで取得。レート制限(10秒/回)とキャッシュ付き。ユーザーが「arxivから論文をダウンロードして」「論文の本文を取得して」「<arxiv_id>をダウンロード」などと言ったときに使う。
 ---
 
 # arXiv 論文ダウンロード
 
-arXiv の論文本文をローカルにキャッシュ取得する。WebFetch より高速（~10秒 vs ~11分）で、レート制限・キャッシュ・並列安全を備える。
-
-## 使い方
-
-### arxiv ID が分かっている場合
-
-ダウンロードスクリプト `arxiv_download.py` はこの SKILL.md と同じディレクトリに同梱されている。スキルディレクトリ内のスクリプトを実行する:
-
-```bash
-python <skill-dir>/arxiv_download.py <arxiv_id>
-```
-
-stdout にキャッシュ済みファイルのパス（HTML or PDF）が出力される。そのファイルを Read で読めば本文が得られる。
-
-例:
+この SKILL.md と同じディレクトリにあるスクリプトを実行する。WebFetch で本文を取るより大幅に速い。
 
 ```bash
 python <skill-dir>/arxiv_download.py 2501.00663
 # → <skill-dir>/cache/2501.00663.html
 ```
 
-### タイトルしか分からない場合
+stdout に出たパス（HTML または PDF）を Read で読む。タイトルしか分からない場合は、先に WebSearch で arxiv ID を特定する。
 
-1. WebSearch でタイトルを検索し、arxiv ID を特定する
-2. 上記コマンドで本文を取得する
-
-## 取得優先順
-1. `arxiv.org/html/<id>` — HTML版（軽量、~400KB）
-2. `ar5iv.labs.arxiv.org/html/<id>` — HTML代替
-3. `arxiv.org/pdf/<id>` — PDF（重い、~3MB、最終手段）
-
-## 仕様
-- **レート制限**: flock + タイムスタンプで 10秒/回（並列呼び出しでも安全に直列化）
-- **キャッシュ**: 2回目以降は即座（~0.1秒）で返る。キャッシュ先は既定でスキルディレクトリ内の `cache/`。環境変数 `ARXIV_CACHE_DIR` を設定すると別の場所を使う（既存キャッシュの再利用などに）。
-- **arXiv に無い論文**: スクリプトが `FAILED` で終了する。WebSearch の結果や他のソースで対応する
-
-## 注意
-- cache / .fetch_lock / .fetch_timestamp はランタイム生成物で、スキルディレクトリの `.gitignore` で版管理対象外にしている。
-- 社内プロキシ環境では `export.arxiv.org`（API）が到達不能な場合がある。`arxiv.org` 本体（HTML/PDF）は通常アクセス可能
+- `arxiv.org/html` → `ar5iv.labs.arxiv.org/html` → `arxiv.org/pdf` の順に試す。どれも取れなければ `FAILED` で終了するので、他のソースを探す。
+- リクエストは10秒に1回に制限される。並列に呼び出しても直列化されるので安全。
+- キャッシュ先は環境変数 `ARXIV_CACHE_DIR` で変更できる。
+- 社内プロキシ環境では `export.arxiv.org`（API）に接続できないことがある。このスクリプトは使っていない。

@@ -16,9 +16,6 @@
 Before your first edit in an area, read the matching document in `~/.config/claude/docs/` (not a project path) and state in one line which you read.
 
 - Any coding task: `coding-principles.md`
-- Editing Python source: `python-style.md`
+- Writing or reviewing Python code, including DataFrame, Streamlit, and file I/O code: `python-style.md`
 - Adding deps, changing Python versions, or running tests/lint/format/type checks: `python-project-ops.md`
-- Editing a Streamlit app: `streamlit.md`
-- Writing DataFrame code: `dataframe-polars.md`
-- Writing path or file I/O code: `path-and-io.md`
 - Changing machine, shell, or agent configuration: `environment.md`

@@ -18,9 +18,6 @@
 Read the matching document in `~/.config/claude/docs/`, which is shared with Claude Code.
 
 - Every coding task: `coding-principles.md`
-- Writing or reviewing Python code: `python-style.md`
+- Writing or reviewing Python code, including DataFrame, Streamlit, and file I/O code: `python-style.md`
 - Dependencies, tests, lint, type check: `python-project-ops.md`
-- Streamlit applications: `streamlit.md`
-- DataFrame operations: `dataframe-polars.md`
-- File paths and I/O: `path-and-io.md`
 - Machine setup, dotfiles, shell, Codex or Claude config: `environment.md`

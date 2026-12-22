@@ -1,19 +1,11 @@
 ---
 name: new-python-project
-description: Scaffold and structure a new Python data/ML project the way this developer does — standard repo layout, the canonical pyproject.toml/ruff/ty/pre-commit setup, config & CLI architecture (Hydra vs argparse+pydantic), test layout, and CLAUDE.md/README conventions. Use when starting a new Python project, setting up its toolchain/config, or aligning an existing repo to these conventions. Ships ready-to-use templates. For general Python style (type hints, docstrings, paths, data modeling, logging, lint/test commands) defer to the docs under ~/.config/claude/docs/.
+description: Scaffold a new Python data/ML project in this developer's standard form, with ready-to-use templates — repo layout, pyproject.toml/ruff/ty/pre-commit setup, config and CLI choice (Hydra vs argparse), test layout, and CLAUDE.md/README conventions. Use when starting a new Python project, setting up its toolchain or config, or aligning an existing repo to these conventions.
 ---
 
 # new-python-project
 
-Project-level conventions for scaffolding a new Python data/ML project. This is about *how the repo is structured and tooled* — layout, config files, architecture decisions. It deliberately does **not** restate general Python style: type hints, docstrings, pathlib/IO, data modeling, logging, uv/ruff/ty usage, and lint/test commands all live in `~/.config/claude/docs/` (`python-style.md`, `python-project-ops.md`, `path-and-io.md`, `coding-principles.md`) — follow those.
-
-## When to use
-
-- Starting a new Python project from scratch.
-- Setting up or fixing toolchain config: `pyproject.toml`, `.pre-commit-config.yaml`, `.envrc`.
-- Choosing and wiring a config system / CLI.
-- Writing `CLAUDE.md` / `README`.
-- Aligning an existing repo to these conventions.
+Conventions for how the repo is structured and tooled. For Python style, paths, and uv/ruff/ty usage, follow the docs in `~/.config/claude/docs/`.
 
 ## Standard layout
 
@@ -26,8 +18,8 @@ Project-level conventions for scaffolding a new Python data/ML project. This is 
 │   └── data/               # snapshot/fixture files
 ├── data/                   # inputs (gitignored)
 ├── outputs/                # run artifacts (gitignored)
-├── .envrc                  # `layout uv` (direnv)
-├── .gitignore              # generated via gitignore.io (+ data/ outputs/)
+├── .envrc                  # `layout uv` (direnv), gitignored
+├── .gitignore              # generated via gitignore.io (+ data/ outputs/ .envrc)
 ├── .pre-commit-config.yaml
 ├── pyproject.toml          # project + ruff + ty config all live here
 ├── CLAUDE.md               # AGENTS.md may symlink to it
@@ -38,31 +30,28 @@ Imports within `src/` are module-relative (`from metrics.bleu import ...`), or p
 
 ## Templates
 
-Copy from `templates/` and adapt — don't hand-write these:
+Copy these from `templates/` and adapt them; don't hand-write them.
 
-- `templates/pyproject.toml` — canonical config with the full ruff `select`/`ignore` superset, ty, hatchling, uv. **Start here.** Set `name`/`description`/`dependencies`, then trim the ruff `select` list per project.
-- `templates/.pre-commit-config.yaml` — pre-commit-hooks + ruff + ty. Copy it replacing every `rev: PLACEHOLDER` with recent pinned versions, then run `pre-commit autoupdate` to use the latest versions.
-- `templates/envrc` — copy to the repo as `.envrc` (`layout uv` + commented API-key/secret placeholders). Only keep API keys and secres that are required in the repo. Make sure `.envrc` is gitignored.
+- `pyproject.toml`: set `name`, `description`, and `dependencies`, then trim the ruff `select` list for the project.
+- `.pre-commit-config.yaml`: run `pre-commit autoupdate` to replace every `rev: PLACEHOLDER` with the latest version.
+- `envrc`: copy to `.envrc`, keep only the API keys and secrets the repo needs, and make sure it is gitignored.
 
-There is no `.gitignore` template — fetch a fresh one from gitignore.io and append the project dirs:
+Fetch `.gitignore` from gitignore.io and append the project-specific entries:
 
 ```bash
-wget -qO .gitignore "https://www.toptal.com/developers/gitignore/api/python,macos"  # change `python,macos` based on the working project type
+wget -qO .gitignore "https://www.toptal.com/developers/gitignore/api/python,macos"  # adjust `python,macos` to the project
 ```
 
-## Config & CLI: pick the right tier
+## Config and CLI
 
-- **Simple tool / library** (one transform, few options): no CLI, or a thin **`argparse`** `cli.py`.
-- **Experiment pipeline** (many swappable components, parameter sweeps): **Hydra** — `configs/` config groups, `@hydra.main(version_base=None, config_path="../configs", config_name="default")`, a `default.yaml` composing `base.yaml` + group defaults.
-
-Don't reach for Hydra unless there are real config groups to compose.
+- **Simple tool or library** (one transform, few options): no CLI, or a thin `argparse` `cli.py`.
+- **Experiment pipeline** (many swappable components, parameter sweeps): Hydra, with config groups in `configs/`, `@hydra.main(version_base=None, config_path="../configs", config_name="default")`, and a `default.yaml` composing `base.yaml` and the group defaults. Don't use Hydra unless there are real config groups to compose.
 
 ## Tests
 
-Favor a snapshot style: fixture files under `tests/data/` paired by stem and loaded in `conftest.py`. No custom `[tool.pytest]` config — defaults are enough.
+Favor a snapshot style: fixture files under `tests/data/` paired by stem and loaded in `conftest.py`. Don't add a `[tool.pytest]` section; the defaults are enough.
 
-## Docs conventions
+## Docs
 
-- **CLAUDE.md** (English): Project Overview → Common Commands → Architecture → (Extension Points / Configuration for larger repos). Command-first and factual. `AGENTS.md` may symlink to it.
-- Write only repo-specific facts in `CLAUDE.md`: deviations, guard flags, per-entry-point extras, shared-storage symlinks, pipeline order, known traps. The global `~/.config/claude/CLAUDE.md` loads in every project and routes to the shared docs, and `pyproject.toml` is read on demand — restate neither.
-- **README.md**: title + one-line subtitle → setup (`uv sync`) → quickstart → configuration. Add **`README.ja.md`** with cross-links (`[English](README.md) | [日本語](README.ja.md)`) for shared/internal projects and keep both in sync.
+- **CLAUDE.md** (English): Project Overview → Common Commands → Architecture → (Extension Points / Configuration for larger repos). Write only repo-specific facts: deviations, guard flags, per-entry-point extras, shared-storage symlinks, pipeline order, known traps. Don't restate the global `CLAUDE.md` or `pyproject.toml`.
+- **README.md**: title and one-line subtitle → setup (`uv sync`) → quickstart → configuration. For shared or internal projects, add `README.ja.md` with cross-links (`[English](README.md) | [日本語](README.ja.md)`) and keep both in sync.
