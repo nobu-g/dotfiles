@@ -4,12 +4,10 @@
 # ~/.local/bin/notify (platform-specific backend). Wired up from settings.json
 # for both the Stop and Notification hooks.
 #
-# On macOS iTerm2 already rings the bell and shows its own notification, so we
-# bail out early there to avoid duplicates; Linux / WSL hosts still notify.
+# Claude Code's built-in notifications stay disabled (preferredNotifChannel):
+# they put the reply text in an OSC 9 sequence, and terminals that treat byte
+# 0x9C inside UTF-8 text as a terminator print the rest onto the screen.
 set -u
-
-# macOS: iTerm2's bell notification already covers this — skip.
-[[ "$(uname)" == Darwin ]] && exit 0
 
 input=$(cat)
 

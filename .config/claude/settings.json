@@ -73,6 +73,6 @@
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
   "skipAutoPermissionPrompt": true,
-  "preferredNotifChannel": "iterm2",
+  "preferredNotifChannel": "notifications_disabled",
   "voiceEnabled": true
 }
