@@ -32,7 +32,7 @@ subtitle="${message:-Action required}"
 # synthetic <command-*> / <local-command-*> entries), collapsed to one line.
 transcript=$(printf '%s' "$input" | jq -r '.transcript_path // ""')
 prompt=$(jq -rs '
-  first(
+  last(
     .[]
     | select(.type == "user")
     | .message.content
