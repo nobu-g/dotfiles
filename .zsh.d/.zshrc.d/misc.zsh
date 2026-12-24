@@ -166,9 +166,10 @@ fzf-pkill() {
 alias pk="fzf-pkill"
 
 # ghq+fzf (peco alternative)
+# ghq always resolves symlinks in its root, so map the paths back under $HOME to have them shown as ~
 fzf-repo-src() {
   local dest
-  dest=$(ghq list -p | fzf --query "$BUFFER" --prompt "[ghq]> " --select-1 --exit-0)
+  dest=$(ghq list -p | sed "s|^${HOME:A}/|${HOME}/|" | fzf --query "$BUFFER" --prompt "[ghq]> " --select-1 --exit-0)
   if [[ -n ${dest} ]]; then
     BUFFER="cd ${dest}"
     zle accept-line
@@ -178,7 +179,7 @@ fzf-repo-src() {
 # https://qiita.com/strsk/items/9151cef7e68f0746820d
 peco-repo-src() {
   local dest
-  dest=$(ghq list -p | peco --query "$BUFFER" --prompt "[ghq]" --print-query | tail -1)
+  dest=$(ghq list -p | sed "s|^${HOME:A}/|${HOME}/|" | peco --query "$BUFFER" --prompt "[ghq]" --print-query | tail -1)
   if [[ -n ${dest} ]]; then
     BUFFER="cd ${dest}"
     zle accept-line
