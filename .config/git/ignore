@@ -243,3 +243,5 @@ DerivedData/
 .pre-commit-cache/
 .npm_cache/
 .uv_cache/
+
+**/.claude/.cc-writes/
