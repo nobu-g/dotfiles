@@ -9,7 +9,11 @@ DOTPATH="${SELF:A:h:h}"
 unset SELF
 
 # LANG
-export LANG=ja_JP.UTF-8
+if [[ "$(locale -a 2>/dev/null)" == *ja_JP.(utf8|UTF-8)* ]]; then
+  export LANG=ja_JP.UTF-8
+else
+  export LANG=C.UTF-8
+fi
 export LANGUAGE=en_US
 
 # PATH Settings
